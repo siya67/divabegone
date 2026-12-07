@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121411">
+  <title>DIVABEGONE</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #121411;
+      --panel: #1c201a;
+      --line: #394033;
+      --paper: #f1efe6;
+      --muted: #a4aa9c;
+      --pink: #ff6f91;
+      --lime: #d3f36b;
+      --serif: Georgia, 'Times New Roman', serif;
+      --sans: 'Trebuchet MS', 'Segoe UI', sans-serif;
+      --mono: Consolas, 'Courier New', monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 22px;
+      color: var(--paper);
+      background-color: var(--ink);
+      background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+      background-size: 30px 30px;
+      font-family: var(--sans);
+    }
+    .app {
+      width: min(100%, 760px);
+      height: min(820px, calc(100vh - 44px));
+      min-height: 500px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--pink);
+      background: rgba(28,32,26,.96);
+      box-shadow: 14px 14px 0 rgba(0,0,0,.2);
+    }
+    header {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    h1 { margin: 0; font: 800 20px/1 var(--serif); letter-spacing: 0; }
+    h1 span { color: var(--pink); }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .reset {
+      min-height: 38px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      color: var(--paper);
+      background: transparent;
+      font: 11px var(--mono);
+    }
+    .reset:hover { border-color: var(--pink); color: var(--pink); }
+    .messages {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 24px clamp(14px, 4vw, 30px);
+      scrollbar-color: var(--line) transparent;
+    }
+    .row { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 18px; }
+    .row.user { justify-content: flex-end; }
+    .avatar {
+      width: 32px;
+      height: 32px;
+      flex: 0 0 32px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #78586a;
+      border-radius: 50%;
+      color: var(--pink);
+      background: #28202a;
+      font-size: 17px;
+    }
+    .user .avatar { order: 2; border-color: #667343; color: var(--ink); background: var(--lime); font: 11px var(--mono); }
+    .bubble {
+      max-width: min(82%, 560px);
+      padding: 11px 14px;
+      border: 1px solid var(--line);
+      border-radius: 2px 12px 12px 12px;
+      color: #e8e9e1;
+      background: #141711;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+    .user .bubble { border-color: #4a543c; border-radius: 12px 2px 12px 12px; background: #252b20; }
+    .track {
+      margin: -4px 0 20px 42px;
+      padding: 13px 15px;
+      border-left: 2px solid var(--lime);
+      background: #141711;
+    }
+    .track-title { margin: 0 0 4px; font: 700 20px/1.2 var(--serif); overflow-wrap: anywhere; }
+    .track-artist { color: var(--pink); font-size: 13px; font-weight: 700; }
+    .track-album { margin-top: 5px; color: var(--muted); font-size: 11px; }
+    .composer { padding: 12px; border-top: 1px solid var(--line); background: #171a15; }
+    .form { display: flex; gap: 9px; }
+    .message-input {
+      min-width: 0;
+      flex: 1;
+      height: 46px;
+      padding: 0 13px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      color: var(--paper);
+      background: #11130f;
+      font-size: 14px;
+    }
+    .message-input::placeholder { color: #858c7e; }
+    .send {
+      min-width: 78px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 2px;
+      color: var(--ink);
+      background: var(--lime);
+      font: 700 11px var(--mono);
+      text-transform: uppercase;
+    }
+    .send:hover { background: #e2ff8a; }
+    .message-input:focus-visible, button:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+    @media (max-width: 560px) {
+      body { padding: 0; }
+      .app { width: 100%; height: 100dvh; min-height: 440px; border-left: 0; border-right: 0; box-shadow: none; }
+      header { min-height: 60px; padding: 10px 14px; }
+      h1 { font-size: 18px; }
+      .messages { padding: 18px 12px; }
+      .bubble { max-width: 88%; font-size: 13px; }
+      .composer { padding: 10px; }
+      .send { min-width: 66px; padding: 0 11px; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .row { animation: enter .18s ease-out both; }
+      @keyframes enter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>DIVA<span>BEGONE</span></h1>
+      <button class="reset" id="reset" type="button">Reset Chat</button>
+    </header>
+    <section class="messages" id="messages" aria-live="polite" aria-label="Chat messages"></section>
+    <form class="composer" id="composer">
+      <div class="form">
+        <input class="message-input" id="message" type="text" maxlength="300" autocomplete="off" placeholder="Message Diva" aria-label="Message Diva">
+        <button class="send" type="submit">Send</button>
+      </div>
+    </form>
+  </main>
+  <script>
+    const database = {
+      rock: {
+        energetic: [
+          { title: 'Welcome to the Jungle', artist: "Guns N' Roses", album: 'Appetite for Destruction' },
+          { title: 'Enter Sandman', artist: 'Metallica', album: 'Metallica' },
+          { title: 'Du Hast', artist: 'Rammstein', album: 'Sehnsucht' },
+          { title: 'Back in Black', artist: 'AC/DC', album: 'Back in Black' },
+          { title: 'Everlong', artist: 'Foo Fighters', album: 'The Colour and the Shape' }
+        ],
+        chill: [
+          { title: "California Dreamin'", artist: 'The Mamas & The Papas', album: 'If You Can Believe Your Eyes and Ears' },
+          { title: 'Wish You Were Here', artist: 'Pink Floyd', album: 'Wish You Were Here' },
+          { title: 'Let It Be', artist: 'The Beatles', album: 'Let It Be' },
+          { title: 'Under the Bridge', artist: 'Red Hot Chili Peppers', album: 'Blood Sugar Sex Magik' },
+          { title: 'Wanted Dead Or Alive', artist: 'Bon Jovi', album: 'Slippery When Wet' }
+        ]
+      },
+      pop: {
+        energetic: [
+          { title: 'Von Dutch', artist: 'Charli XCX', album: 'BRAT' },
+          { title: '360', artist: 'Charli XCX', album: 'BRAT' },
+          { title: 'Uptown Funk', artist: 'Bruno Mars & Mark Ronson', album: 'Uptown Special' },
+          { title: '24K Magic', artist: 'Bruno Mars', album: '24K Magic' }
+        ],
+        chill: [
+          { title: 'Cardigan', artist: 'Taylor Swift', album: 'Folklore' },
+          { title: 'Maroon', artist: 'Taylor Swift', album: 'Midnights' },
+          { title: 'Monaco', artist: 'Bad Bunny', album: 'Nadie Sabe Lo Que Va a Pasar Mañana' }
+        ]
+      },
+      hiphop: {
+        energetic: [
+          { title: 'Runaway', artist: 'Kanye West', album: 'My Beautiful Dark Twisted Fantasy' },
+          { title: 'EARFQUAKE', artist: 'Tyler, The Creator', album: 'IGOR' },
+          { title: 'Nonstop', artist: 'Drake', album: 'Scorpion' }
+        ],
+        chill: [
+          { title: 'God Is', artist: 'Kanye West', album: 'Jesus Is King' },
+          { title: 'See You Again', artist: 'Tyler, The Creator', album: 'Flower Boy' }
+        ]
+      },
+      classics: {
+        energetic: [
+          { title: 'Eena Meena Deeka', artist: 'Kishore Kumar', album: 'Aasha' },
+          { title: 'Golmaal Hai Bhai Golmaal', artist: 'R.D. Burman', album: 'Gol Maal' },
+          { title: 'Star', artist: 'Prithviraj', album: 'Star OST' }
+        ],
+        chill: [
+          { title: 'Lag Ja Gale', artist: 'Lata Mangeshkar', album: 'Woh Kaun Thi?' },
+          { title: 'Kadhakal Paraye', artist: 'Sushin Shyam', album: 'Kumbalangi Nights' },
+          { title: 'Ye Shaam Mastani', artist: 'Kishore Kumar', album: 'Kati Patang' }
+        ]
+      }
+    };
+    const vibes = [
+      ['chill', /\bchill\b/i, 'chill'],
+      ['dreamy', /\bdreamy\b/i, 'chill'],
+      ['thoughtful', /\bthoughtful\b/i, 'chill'],
+      ['laid-back', /\b(?:laid[ -]?back|mellow)\b/i, 'chill'],
+      ['energetic', /\b(?:energetic|upbeat)\b/i, 'energetic'],
+      ['danceable', /\b(?:danceable|groovy|dance)\b/i, 'energetic'],
+      ['loud', /\b(?:loud|heavy)\b/i, 'energetic']
+    ];
+    const acknowledgements = {
+      chill: ['Chill! A silk-robe kind of vibe. Noted!', 'Soft and unbothered. Cute!', 'Chill? Finally, a reasonable decision!'],
+      dreamy: ['Dreamy! A little haze, a little drama. Naturally!', 'Soft-focus taste. Very you!', 'Dreamy? Delusion, but make it chic!'],
+      thoughtful: ['Thoughtful! Lyrics with a job. Noted!', 'Meaning! How unexpectedly classy!', 'Thoughtful taste! Try not to make it your whole personality!'],
+      'laid-back': ['Laid-back! Doing the least, tastefully.', 'Unbothered energy. I approve!', 'Laid-back? Your playlist can take a deep breath!'],
+      energetic: ['Energetic! Subtlety has left the chat!', 'Big energy! Try to keep up!', 'Energetic? The room has been warned!'],
+      danceable: ['Danceable! The furniture is nervous!', 'A little rhythm, a little audacity. Excellent!', 'Danceable? Go on, embarrass yourself tastefully!'],
+      loud: ['Loud! Indoor voices are a suggestion!', 'Volume up, manners optional!', 'Loud? Your neighbors will develop opinions!']
+    };
+    const pickReplies = {
+      chill: ["Here's your chill pick! Don't get smug!", 'A chill pick! You may unclench now.', 'Soft vibes! For once, a tasteful choice!'],
+      dreamy: ['A dreamy pick! Try not to float away!', 'Your dreamy track is served! You are welcome!', 'A little haze, a little main-character energy!'],
+      thoughtful: ['A thoughtful pick! Do attempt to hear the lyrics!', 'Something with a thought in it! Revolutionary!', 'A thoughtful track! Pretend you found it first!'],
+      'laid-back': ['A laid-back pick! Your calendar can wait!', 'Easy does it! You look busy doing nothing!', 'Laid-back, just like your standards! Kidding. Mostly!'],
+      energetic: ['An energetic pick! Stretch first, diva!', 'A high-energy pick! Keep up or fake it!', 'This one has a pulse! Unlike your last playlist!'],
+      danceable: ['A danceable pick! The floor is yours, unfortunately!', 'Go on! Give the room something to talk about!', 'A beat for those questionable moves!'],
+      loud: ['A loud pick! The neighbors can cope!', 'Turn it up! Apologies are for later!', 'Subtle? Never heard of her!']
+    };
+    const vibePrompt = "What's your favorite vibe? Pick your poison: chill, dreamy, thoughtful, laid-back, energetic, danceable, or loud!";
+    const offTopicReplies = [
+      'Idc, babe! This is a music chat. Get a personality and give me your favorite vibe!',
+      'Wrong room, darling! Give me a vibe, not a life update!',
+      'That is not a music vibe! Try again, but make it interesting!',
+      'Cute tangent! Now tell me your favorite vibe!'
+    ];
+    const recommendPattern = /\b(?:recommend|suggest|pick me|give me|play me|find me|another one|one more|surprise me)\b|what should i listen to/i;
+    const messages = document.getElementById('messages');
+    const input = document.getElementById('message');
+    const composer = document.getElementById('composer');
+    const state = { favoriteVibe: null, lastTrack: null };
+
+    function addMessage(role, text) {
+      const row = document.createElement('div');
+      row.className = `row ${role}`;
+      const avatar = document.createElement('div');
+      avatar.className = 'avatar';
+      avatar.textContent = role === 'bot' ? '✨🌟' : 'You';
+      avatar.setAttribute('aria-label', role === 'bot' ? 'Diva' : 'You');
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.textContent = role === 'bot' ? `Diva, ${text}` : text;
+      row.append(avatar, bubble);
+      messages.append(row);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function addTrack(track) {
+      const card = document.createElement('article');
+      card.className = 'track';
+      const title = document.createElement('h2');
+      title.className = 'track-title';
+      title.textContent = track.title;
+      const artist = document.createElement('div');
+      artist.className = 'track-artist';
+      artist.textContent = track.artist;
+      const album = document.createElement('div');
+      album.className = 'track-album';
+      album.textContent = track.album;
+      card.append(title, artist, album);
+      messages.append(card);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function detectVibe(text) {
+      const matches = vibes
+        .map(([name, pattern, mood]) => ({ name, mood, index: text.search(pattern) }))
+        .filter(match => match.index >= 0)
+        .sort((left, right) => left.index - right.index);
+      return matches[0] || null;
+    }
+
+    function chooseReply(options) {
+      return options[Math.floor(Math.random() * options.length)];
+    }
+
+    function respond(text) {
+      const normalized = text.trim().toLowerCase();
+      if (['bye', 'exit', 'quit', 'stop'].includes(normalized)) return { reply: 'ok bye diva!', exit: true };
+      if (normalized === 'help' || normalized === 'options') return { reply: vibePrompt };
+      if (normalized === 'reset') return { reply: vibePrompt, reset: true };
+
+      const detected = detectVibe(normalized);
+      const vibe = detected?.name || state.favoriteVibe;
+      const asksForTrack = recommendPattern.test(normalized);
+      if (detected && !asksForTrack) {
+        state.favoriteVibe = detected.name;
+        return { reply: chooseReply(acknowledgements[detected.name]) };
+      }
+      if (!asksForTrack) return { reply: chooseReply(offTopicReplies) };
+      if (!vibe) return { reply: vibePrompt };
+
+      state.favoriteVibe = vibe;
+      const mood = detected?.mood || (vibe === state.favoriteVibe ? vibes.find(item => item[0] === vibe)[2] : null);
+      const trackMood = mood || (['chill', 'dreamy', 'thoughtful', 'laid-back'].includes(vibe) ? 'chill' : 'energetic');
+      const tracks = Object.values(database).flatMap(genre => genre[trackMood]);
+      const freshTracks = tracks.filter(track => track.title !== state.lastTrack?.title);
+      const track = (freshTracks.length ? freshTracks : tracks)[Math.floor(Math.random() * (freshTracks.length || tracks.length))];
+      state.lastTrack = track;
+      return { reply: chooseReply(pickReplies[vibe]), track };
+    }
+
+    function sendMessage(text) {
+      const message = text.trim();
+      if (!message) return;
+      addMessage('user', message);
+      input.value = '';
+      const result = respond(message);
+      if (result.reset) {
+        resetChat();
+        return;
+      }
+      addMessage('bot', result.reply);
+      if (result.track) addTrack(result.track);
+      if (result.exit) input.disabled = true;
+    }
+
+    function resetChat() {
+      state.favoriteVibe = null;
+      state.lastTrack = null;
+      input.disabled = false;
+      input.value = '';
+      messages.replaceChildren();
+      addMessage('bot', vibePrompt);
+      input.focus();
+    }
+
+    composer.addEventListener('submit', event => {
+      event.preventDefault();
+      sendMessage(input.value);
+    });
+    document.getElementById('reset').addEventListener('click', resetChat);
+    resetChat();
+  </script>
+</body>
+</html>
